@@ -5,16 +5,28 @@ binary that plans a goal tree, spawns worker intents, calls an LLM in a loop, ru
 tools, and records *findings* in Postgres. Everything needed to run and drive it from a cold machine
 is here, written for a Capy agent (or a human) picking it up with no prior context.
 
-The binary itself is not in this repo (43 MB, no source available here). It lives at
-`/workspace/artex-run/artex` on the workspace machine. Everything else — scripts, docs, templates —
-is here.
+The engine is a self-contained 43 MB Go binary, committed at `engine/artex`. It creates its own
+Postgres schema on first run, so a fresh machine needs nothing but Docker and this repo.
 
 ---
 
-## Quickstart
+## Install
+
+One command on a fresh machine — postgres container, engine binary, schema, LLM profile, token:
 
 ```bash
-cd /workspace/artex-kit
+./install.sh
+```
+
+Environment overrides: `ARTEX_HOME` (default `/workspace/artex-run`), `PGPORT` (55432),
+`PG_CONTAINER` (`artex-pg`), `ARTEX_PORT` (8899), and for the LLM profile `ARTEX_LLM_BASE_URL`,
+`ARTEX_LLM_MODEL`, `ARTEX_LLM_KEY`, `ARTEX_LLM_EFFORT`. Without a key it installs and runs, and the
+engine stays idle until you set the profile.
+
+## Quickstart (already installed)
+
+```bash
+cd /workspace/quarry
 ./scripts/up.sh                       # postgres + server, fixes sequence drift, waits for health
 ./scripts/token.sh                    # mint a bearer token (expires yearly, re-mint any time)
 ./scripts/api.sh GET /api/tasks       # talk to the API
@@ -41,7 +53,7 @@ cd /workspace/artex-kit
 
 | Piece | Where | Notes |
 |---|---|---|
-| Binary | `/workspace/artex-run/artex` | Go, self-contained, `-addr :8899` |
+| Binary | `engine/artex` → installed to `$ARTEX_HOME/artex` | Go, self-contained, `-addr :8899` |
 | Postgres | docker container `artex-pg`, port 55432 | db `artex_kit2`, user/pass `artex`/`artex` |
 | Config | `/workspace/artex-run/config.json` | DB connection only |
 | JWT key | `/workspace/artex-run/jwt.key` | 32 bytes; HS256 `sub: ARTEX` |
