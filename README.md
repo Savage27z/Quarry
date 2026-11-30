@@ -1,4 +1,4 @@
-# ARTEX — operating kit
+# Quarry — operating kit for the ARTEX engine
 
 ARTEX is an autonomous security-exploration agent: a single Go binary that plans a goal tree,
 spawns worker intents, calls an LLM in a loop, runs shell/browser tools, and records *findings* in
