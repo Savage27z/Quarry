@@ -1,6 +1,6 @@
-# ARTEX — instructions for Capy agents
+# Quarry — instructions for Capy agents
 
-You are driving ARTEX, an autonomous security-exploration agent. This file is what you need to
+You are driving Quarry, the operating kit for the ARTEX exploration engine. This file is what you need to
 operate it without rediscovering the sharp edges.
 
 ## Run it

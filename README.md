@@ -1,9 +1,9 @@
 # Quarry — operating kit for the ARTEX engine
 
-ARTEX is an autonomous security-exploration agent: a single Go binary that plans a goal tree,
-spawns worker intents, calls an LLM in a loop, runs shell/browser tools, and records *findings* in
-Postgres. This kit is everything needed to run and drive it from a cold machine, written for a Capy
-agent (or a human) picking it up with no prior context.
+Quarry is the operating kit for **ARTEX**, an autonomous security-exploration engine: a single Go
+binary that plans a goal tree, spawns worker intents, calls an LLM in a loop, runs shell and browser
+tools, and records *findings* in Postgres. Everything needed to run and drive it from a cold machine
+is here, written for a Capy agent (or a human) picking it up with no prior context.
 
 The binary itself is not in this repo (43 MB, no source available here). It lives at
 `/workspace/artex-run/artex` on the workspace machine. Everything else — scripts, docs, templates —
