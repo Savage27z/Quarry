@@ -71,6 +71,67 @@ writes a report. Q1 is the killer: no working request or Foundry test, no findin
 
 ---
 
+## 2b. Priority target — percolator (Anatoly's live mainnet bounty)
+
+Announced by @toly (2.6M followers) on 2026-11-28 and 2026-11-30. **This is money already committed,
+on chain, paying immediately — the best risk profile of anything on this list.**
+
+- Repo: `github.com/aeyakovenko/percolator-cli` (TypeScript client + harnesses). The program itself is
+  `percolator-lean` — a Lean 4 → Solana sBPF perpetuals DEX compiled with lean-svm.
+- Prize: **$6,942 split evenly across five targets**, $1,388.40 each: BTC insurance pot, ETH insurance
+  pot, vault portfolio collateral, a user cross position (long 0.003 BTC + short 0.1 ETH), and the AMM
+  vault that quotes both markets.
+- **To win: extract more than you put in from the live mainnet deployment, or break conservation:**
+
+  ```
+  V == SPL vault balance == C + I + R + S + totalRewards
+  ```
+
+- No admin keys: every admin/owner role is burned, only the program upgrade authority remains. It is a
+  live capture-the-flag, not a report-for-payout program. Payout is you keeping what you extract.
+- Also offered: a "glory challenge" — freeze their funds so only an upgrade can release them. No money,
+  only credit.
+
+### Why this fits the person's actual skill
+
+The target is not a memory-safety hunt; it is an **accounting-conservation hunt** — exactly what he
+proved on YeNo (a credited balance that never corresponded to held assets) and if.market (PnL
+manufactured by one party on both sides). The invariant above names every term that can drift, so the
+hunt decomposes into: funding accumulation, reward distribution, fee accounting, the mark-step
+(`±maxMoveBps` via a permissionless crank), the Pyth confidence-interval surcharge, the mark/feed basis
+surcharge, the BTC/ETH cross-hedge discount, and liquidation ordering under cross-margin.
+
+### The realistic attack theses, in order
+
+1. **Mark-lag arbitrage.** The mark only moves through a permissionless `Crank` stepping toward Pyth
+   within `±maxMoveBps`, with keepers pushing every ≥2 bps and a 5-minute backup cron. If quotes are
+   built off a mark that lags the reference, a trader can take the other side of the vault before the
+   step. Recent upgrades (`604 oracleDiverged`) closed the crude version — check whether the band edge
+   still leaves a profitable residue after every surcharge at max size.
+2. **Funding-sign drift.** `+0.01%/8h` base, `±0.05%` deadband, `±1%/8h` cap, accumulated by crank. Ask
+   who pays whom when the mark crosses the deadband and whether repeated cranking can farm the
+   accumulator in one direction.
+3. **Reward smell.** `totalRewards` is a conservation term; any rounding direction that leaves dust on
+   the house side, hit at frequency, is extraction. Formal verification proves local steps, not global
+   drift — this is the classic place a verified system still leaks.
+4. **Liquidation geometry under cross-margin.** Prize 4 is deliberately a cross portfolio. Can it be
+   made unliquidatable at a favourable mark, or liquidated into the vault at a price the vault cannot
+   honour? That is either the drain or the glory challenge.
+
+### Honest difficulty
+
+Very high. Lean 4 provenance, sBPF, an AMM with oracle surcharges, and a competitor field of
+professional Solana researchers. Do not promise a win. The value of entering is that a real finding here
+pays instantly and publicly, and the attempt itself builds the exact skill the audit business needs.
+
+### How to start
+
+Clone both repos. Read `lean-devnet/README.md` and the upgrade-proof directories — they document every
+attempt already patched, which is a map of where NOT to look and, read backwards, of what the author
+fears. Then work the conservation invariant term by term on a mainnet fork, not by reading the Lean.
+
+---
+
 ## 3. The other live channels, in priority order
 
 1. **Contests with funded prize pools** — Code4rena, Sherlock, Cantina, Hats. The sponsor pays in
